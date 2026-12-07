@@ -69,7 +69,7 @@ include __DIR__ . '/includes/header.php';
         <div class="card card-custom border-0 shadow-sm overflow-hidden">
             
             <!-- Banner Superior con Foto de Perfil -->
-            <div class="bg-primary text-white text-center py-4 px-3" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%) !important;">
+            <div class="profile-banner text-white text-center py-4 px-3">
                 <div class="mb-3">
                     <img src="<?= e($rutaFoto); ?>" 
                          alt="<?= e($contacto['nombre'] . ' ' . $contacto['apellido']); ?>" 

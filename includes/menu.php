@@ -6,14 +6,14 @@
 $currentPage = basename($_SERVER['PHP_SELF']);
 $searchQuery = isset($_GET['q']) ? trim($_GET['q']) : '';
 ?>
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm custom-navbar">
+<nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top custom-navbar">
     <div class="container">
         <!-- Logo / Marca -->
         <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="index.php">
-            <span class="brand-icon d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-3 p-2">
+            <span class="brand-icon d-inline-flex align-items-center justify-content-center">
                 <i class="bi bi-person-lines-fill"></i>
             </span>
-            <span>Agenda<span class="text-primary-emphasis fw-light">PHP</span></span>
+            <span>Agenda<span class="brand-accent">PHP</span></span>
         </a>
 
         <!-- Botón Toggle para Móviles -->
@@ -39,7 +39,7 @@ $searchQuery = isset($_GET['q']) ? trim($_GET['q']) : '';
             <!-- Buscador en tiempo real / directo a index.php -->
             <form class="d-flex my-2 my-lg-0 me-lg-3" action="index.php" method="GET" role="search">
                 <div class="input-group input-group-sm">
-                    <input class="form-control bg-dark text-white border-secondary search-input" 
+                    <input class="form-control search-input" 
                            type="search" 
                            name="q" 
                            placeholder="Buscar por nombre, tel..." 
@@ -57,7 +57,7 @@ $searchQuery = isset($_GET['q']) ? trim($_GET['q']) : '';
             </form>
 
             <!-- Badge de la Asignatura -->
-            <span class="badge bg-secondary-subtle text-secondary-emphasis d-none d-lg-inline-block border border-secondary">
+            <span class="badge badge-course d-none d-lg-inline-block">
                 <i class="bi bi-mortarboard-fill me-1"></i> Programación Web · U4
             </span>
         </div>
