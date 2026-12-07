@@ -130,7 +130,7 @@ Este apartado cubre el punto **"Todo cuadra"** de la lista de verificación: cad
 | 04 | Eliminar archivo de fotografía | Servicio | CU-06 | RF-08, RF-20, RNF-14 |
 | 04 | Mostrar mensaje de éxito en el directorio | Servicio | CU-06 | RF-13 |
 
-Los datos que manejan estas tareas (nombre, apellido, teléfono, correo, dirección, notas, foto e id) son atributos de la clase `Contacto` del diagrama de clases (`docs/diagramas-clase/07-clases.puml`).
+Los datos que manejan estas tareas (id, nombre, apellido, teléfono, correo, dirección, notas y fotografía) son atributos de la clase `Contacto`, y la fotografía se modela con la clase `Fotografia`, del diagrama de clases (`docs/diagramas-clase/07-clases.puml`).
 
 ---
 

@@ -12,3 +12,6 @@ archivos/*
 !archivos/contacto2.png
 !archivos/contacto3.png
 !archivos/.gitkeep
+
+# Archivos de bloqueo temporales de LibreOffice/OnlyOffice
+.~lock.*#

@@ -3,7 +3,6 @@ title Casos de uso de la interfaz - Pantalla Nuevo Contacto
 
 left to right direction
 skinparam shadowing false
-skinparam linetype polyline
 skinparam packageStyle rectangle
 
 actor Usuario

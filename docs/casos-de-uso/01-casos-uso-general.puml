@@ -3,7 +3,6 @@ title Diagrama de casos de uso general - Agenda de Contactos
 
 left to right direction
 skinparam shadowing false
-skinparam linetype polyline
 skinparam packageStyle rectangle
 
 actor Usuario
