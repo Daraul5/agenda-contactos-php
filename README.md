@@ -98,9 +98,47 @@ agenda-contactos/
 ├── sql/
 │   └── schema.sql        # Script DDL/DML para crear la base de datos, tabla y registros semilla
 │
+├── docs/
+│   ├── REPORTE_EVIDENCIAS.md   # Reporte técnico del proyecto
+│   ├── reporte_imprimible.html # Versión imprimible del reporte
+│   ├── casos-de-uso/           # Diagramas y documentación de casos de uso
+│   │   ├── DOCUMENTACION_CASOS_DE_USO.md
+│   │   └── *.puml
+│   └── diagramas-clase/        # Diagrama de clases y su documentación
+│       ├── DOCUMENTACION_CLASES.md
+│       └── 07-clases.puml
+│
 ├── .gitignore            # Exclusión de archivos temporales del repositorio
 └── README.md             # Documentación técnica completa del proyecto
 ```
+
+---
+
+## 📐 Diagramas UML y Documentación de Diseño
+
+La entrega se organiza en dos paquetes, correspondientes a los puntos asignados:
+
+### Casos de uso
+
+- **Documentación:** [`docs/casos-de-uso/DOCUMENTACION_CASOS_DE_USO.md`](docs/casos-de-uso/DOCUMENTACION_CASOS_DE_USO.md)
+- **Diagramas:** [`docs/casos-de-uso/`](docs/casos-de-uso/)
+
+Incluye portada, índice, introducción, objetivos, actores, requerimientos funcionales y no funcionales, reglas de jerarquización, catálogo de casos de uso, especificación detallada y matriz de trazabilidad.
+
+### Diagrama de clases
+
+- **Documentación:** [`docs/diagramas-clase/DOCUMENTACION_CLASES.md`](docs/diagramas-clase/DOCUMENTACION_CLASES.md)
+- **Diagrama:** [`docs/diagramas-clase/07-clases.puml`](docs/diagramas-clase/07-clases.puml)
+
+Incluye el catálogo de clases, atributos, métodos, relaciones con multiplicidades y trazabilidad con los archivos PHP y la base de datos.
+
+Para exportar los diagramas a PNG:
+
+```bash
+plantuml -tpng docs/casos-de-uso/*.puml docs/diagramas-clase/*.puml
+```
+
+También se pueden exportar a SVG o PDF cambiando `-tpng` por `-tsvg` o `-tpdf`.
 
 ---
 

@@ -1,0 +1,72 @@
+@startuml
+title Casos de uso de la interfaz - Pantalla Directorio de Contactos
+
+left to right direction
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle rectangle
+
+actor Usuario
+
+rectangle "Pantalla: Directorio de Contactos (index.php)" {
+
+  ' --- Casos principales (columna izquierda) ---
+  usecase "Consultar directorio" as UC1
+  usecase "Buscar contacto" as UC2
+  usecase "Abrir ficha de contacto" as UC3
+  usecase "Editar desde el listado" as UC4
+  usecase "Eliminar desde el listado" as UC5
+  usecase "Ir a Nuevo Contacto" as UC6
+
+  ' --- Búsqueda jerarquizada (columna derecha) ---
+  usecase "Por nombre o apellido" as UC2_1
+  usecase "Por teléfono" as UC2_2
+  usecase "Por correo" as UC2_3
+  usecase "Por nombre completo" as UC2_4
+
+  ' --- Acciones automáticas y estados de la pantalla ---
+  usecase "Listar todos los contactos" as UC7
+  usecase "Mostrar contador de registros" as UC8
+  usecase "Verificar fotografía disponible" as UC9
+  usecase "Limpiar filtro" as UC10
+  usecase "Mostrar estado vacío" as UC11
+  usecase "Mostrar término buscado" as UC12
+
+  ' --- Generalizaciones de búsqueda ---
+  UC2 <|-- UC2_1
+  UC2 <|-- UC2_2
+  UC2 <|-- UC2_3
+  UC2 <|-- UC2_4
+
+  ' --- Include: acciones obligatorias del listado ---
+  UC1 ..> UC7 : <<include>>
+  UC1 ..> UC8 : <<include>>
+  UC1 ..> UC9 : <<include>>
+  UC2 ..> UC9 : <<include>>
+  UC2 ..> UC12 : <<include>>
+
+  ' --- Extend: acciones opcionales o alternativas ---
+  UC1 <.. UC2 : <<extend>>
+  UC1 <.. UC10 : <<extend>>
+  UC1 <.. UC11 : <<extend>>
+  UC1 <.. UC3 : <<extend>>
+  UC1 <.. UC4 : <<extend>>
+  UC1 <.. UC5 : <<extend>>
+  UC1 <.. UC6 : <<extend>>
+  UC2 <.. UC10 : <<extend>>
+  UC2 <.. UC11 : <<extend>>
+
+  ' --- Enlaces ocultos para conservar la jerarquía visual ---
+  UC1 -[hidden]-> UC2_1
+  UC2 -[hidden]-> UC7
+  UC5 -[hidden]-> UC10
+}
+
+' Asociaciones del actor (sin punta de flecha)
+Usuario -- UC1
+Usuario -- UC2
+Usuario -- UC3
+Usuario -- UC4
+Usuario -- UC5
+Usuario -- UC6
+@enduml

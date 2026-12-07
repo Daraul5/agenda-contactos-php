@@ -1,0 +1,450 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Proceso_Actualizar_Contacto" targetNamespace="http://agenda-contactos/bpmn" exporter="Agenda de Contactos" exporterVersion="1.0">
+  <bpmn:dataStore id="DS_Archivos" name="Carpeta archivos/ (fotografías)" />
+  <bpmn:dataStore id="DS_MySQL" name="Base de datos MySQL (tabla contactos)" />
+  <bpmn:collaboration id="Collab_Proceso_Actualizar_Contacto">
+    <bpmn:participant id="Pool_Proceso_Actualizar_Contacto" name="Agenda de Contactos" processRef="Proceso_Actualizar_Contacto" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proceso_Actualizar_Contacto" name="Actualizar contacto" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Proceso_Actualizar_Contacto">
+      <bpmn:lane id="Lane_Usuario" name="Usuario">
+        <bpmn:flowNodeRef>Start_Actualizar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SolicitarEdicion</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ModificarDatos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_ReemplazarFoto</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_NuevaFoto</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_UnirFoto</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EnviarCambios</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistema" name="Sistema Agenda Web">
+        <bpmn:flowNodeRef>Task_CargarContacto</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Existe</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_NoEncontrado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_NoEncontrado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_MostrarFormulario</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ValidarCsrf</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Csrf</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ErrorCsrf</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Rechazada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ValidarDatos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Datos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ErrorDatos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_HayFoto</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_GuardarFoto</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_UnirGuardar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Actualizar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Actualizado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Revertir</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Reemplazada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_BorrarAnterior</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_UnirFin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_MostrarFicha</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Actualizar</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Actualizar" name="Necesita modificar un contacto">
+      <bpmn:outgoing>Flow_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_SolicitarEdicion" name="Seleccionar Editar en un contacto">
+      <bpmn:incoming>Flow_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_CargarContacto" name="Validar ID y cargar datos actuales">
+      <bpmn:incoming>Flow_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_03</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="DataAssoc_01"><bpmn:sourceRef>DataStoreRef_01</bpmn:sourceRef></bpmn:dataInputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Existe" name="¿El contacto existe?">
+      <bpmn:incoming>Flow_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_04</bpmn:outgoing>
+      <bpmn:outgoing>Flow_05</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_NoEncontrado" name="Notificar contacto no encontrado">
+      <bpmn:incoming>Flow_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_06</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_NoEncontrado" name="Edición cancelada">
+      <bpmn:incoming>Flow_06</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_MostrarFormulario" name="Mostrar formulario con datos actuales">
+      <bpmn:incoming>Flow_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_07</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_ModificarDatos" name="Modificar datos del contacto">
+      <bpmn:incoming>Flow_07</bpmn:incoming>
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+      <bpmn:incoming>Flow_29</bpmn:incoming>
+      <bpmn:outgoing>Flow_08</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_ReemplazarFoto" name="¿Reemplazar fotografía?">
+      <bpmn:incoming>Flow_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_09</bpmn:outgoing>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_NuevaFoto" name="Seleccionar nueva fotografía">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_UnirFoto" name="">
+      <bpmn:incoming>Flow_09</bpmn:incoming>
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_EnviarCambios" name="Enviar cambios">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_ValidarCsrf" name="Validar token CSRF">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Csrf" name="¿Token válido?">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_ErrorCsrf" name="Notificar error de seguridad">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Rechazada" name="Actualización rechazada">
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_ValidarDatos" name="Validar campos y fotografía nueva">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Datos" name="¿Datos válidos?">
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_ErrorDatos" name="Mostrar errores de validación">
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_HayFoto" name="¿Se adjuntó fotografía nueva?">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+      <bpmn:outgoing>Flow_23</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_GuardarFoto" name="Almacenar fotografía nueva con nombre único">
+      <bpmn:incoming>Flow_23</bpmn:incoming>
+      <bpmn:outgoing>Flow_24</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataAssoc_02"><bpmn:targetRef>DataStoreRef_02</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_UnirGuardar" name="">
+      <bpmn:incoming>Flow_22</bpmn:incoming>
+      <bpmn:incoming>Flow_24</bpmn:incoming>
+      <bpmn:outgoing>Flow_25</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Actualizar" name="Actualizar registro en la base de datos">
+      <bpmn:incoming>Flow_25</bpmn:incoming>
+      <bpmn:outgoing>Flow_26</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataAssoc_03"><bpmn:targetRef>DataStoreRef_03</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Actualizado" name="¿Actualización exitosa?">
+      <bpmn:incoming>Flow_26</bpmn:incoming>
+      <bpmn:outgoing>Flow_27</bpmn:outgoing>
+      <bpmn:outgoing>Flow_28</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Revertir" name="Revertir fotografía y notificar error">
+      <bpmn:incoming>Flow_28</bpmn:incoming>
+      <bpmn:outgoing>Flow_29</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataAssoc_04"><bpmn:targetRef>DataStoreRef_04</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Reemplazada" name="¿Se reemplazó la fotografía?">
+      <bpmn:incoming>Flow_27</bpmn:incoming>
+      <bpmn:outgoing>Flow_30</bpmn:outgoing>
+      <bpmn:outgoing>Flow_31</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_BorrarAnterior" name="Eliminar fotografía anterior">
+      <bpmn:incoming>Flow_31</bpmn:incoming>
+      <bpmn:outgoing>Flow_32</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataAssoc_05"><bpmn:targetRef>DataStoreRef_05</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_UnirFin" name="">
+      <bpmn:incoming>Flow_30</bpmn:incoming>
+      <bpmn:incoming>Flow_32</bpmn:incoming>
+      <bpmn:outgoing>Flow_33</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_MostrarFicha" name="Mostrar ficha actualizada">
+      <bpmn:incoming>Flow_33</bpmn:incoming>
+      <bpmn:outgoing>Flow_34</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Actualizar" name="Contacto actualizado">
+      <bpmn:incoming>Flow_34</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="Start_Actualizar" targetRef="Task_SolicitarEdicion" />
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="Task_SolicitarEdicion" targetRef="Task_CargarContacto" />
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="Task_CargarContacto" targetRef="GW_Existe" />
+    <bpmn:sequenceFlow id="Flow_04" name="Sí" sourceRef="GW_Existe" targetRef="Task_MostrarFormulario" />
+    <bpmn:sequenceFlow id="Flow_05" name="No" sourceRef="GW_Existe" targetRef="Task_NoEncontrado" />
+    <bpmn:sequenceFlow id="Flow_06" sourceRef="Task_NoEncontrado" targetRef="End_NoEncontrado" />
+    <bpmn:sequenceFlow id="Flow_07" sourceRef="Task_MostrarFormulario" targetRef="Task_ModificarDatos" />
+    <bpmn:sequenceFlow id="Flow_08" sourceRef="Task_ModificarDatos" targetRef="GW_ReemplazarFoto" />
+    <bpmn:sequenceFlow id="Flow_09" name="No" sourceRef="GW_ReemplazarFoto" targetRef="GW_UnirFoto" />
+    <bpmn:sequenceFlow id="Flow_10" name="Sí" sourceRef="GW_ReemplazarFoto" targetRef="Task_NuevaFoto" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_NuevaFoto" targetRef="GW_UnirFoto" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="GW_UnirFoto" targetRef="Task_EnviarCambios" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_EnviarCambios" targetRef="Task_ValidarCsrf" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_ValidarCsrf" targetRef="GW_Csrf" />
+    <bpmn:sequenceFlow id="Flow_15" name="Sí" sourceRef="GW_Csrf" targetRef="Task_ValidarDatos" />
+    <bpmn:sequenceFlow id="Flow_16" name="No" sourceRef="GW_Csrf" targetRef="Task_ErrorCsrf" />
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Task_ErrorCsrf" targetRef="End_Rechazada" />
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="Task_ValidarDatos" targetRef="GW_Datos" />
+    <bpmn:sequenceFlow id="Flow_19" name="Sí" sourceRef="GW_Datos" targetRef="GW_HayFoto" />
+    <bpmn:sequenceFlow id="Flow_20" name="No" sourceRef="GW_Datos" targetRef="Task_ErrorDatos" />
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="Task_ErrorDatos" targetRef="Task_ModificarDatos" />
+    <bpmn:sequenceFlow id="Flow_22" name="No" sourceRef="GW_HayFoto" targetRef="GW_UnirGuardar" />
+    <bpmn:sequenceFlow id="Flow_23" name="Sí" sourceRef="GW_HayFoto" targetRef="Task_GuardarFoto" />
+    <bpmn:sequenceFlow id="Flow_24" sourceRef="Task_GuardarFoto" targetRef="GW_UnirGuardar" />
+    <bpmn:sequenceFlow id="Flow_25" sourceRef="GW_UnirGuardar" targetRef="Task_Actualizar" />
+    <bpmn:sequenceFlow id="Flow_26" sourceRef="Task_Actualizar" targetRef="GW_Actualizado" />
+    <bpmn:sequenceFlow id="Flow_27" name="Sí" sourceRef="GW_Actualizado" targetRef="GW_Reemplazada" />
+    <bpmn:sequenceFlow id="Flow_28" name="No" sourceRef="GW_Actualizado" targetRef="Task_Revertir" />
+    <bpmn:sequenceFlow id="Flow_29" sourceRef="Task_Revertir" targetRef="Task_ModificarDatos" />
+    <bpmn:sequenceFlow id="Flow_30" name="No" sourceRef="GW_Reemplazada" targetRef="GW_UnirFin" />
+    <bpmn:sequenceFlow id="Flow_31" name="Sí" sourceRef="GW_Reemplazada" targetRef="Task_BorrarAnterior" />
+    <bpmn:sequenceFlow id="Flow_32" sourceRef="Task_BorrarAnterior" targetRef="GW_UnirFin" />
+    <bpmn:sequenceFlow id="Flow_33" sourceRef="GW_UnirFin" targetRef="Task_MostrarFicha" />
+    <bpmn:sequenceFlow id="Flow_34" sourceRef="Task_MostrarFicha" targetRef="End_Actualizar" />
+    <bpmn:dataStoreReference id="DataStoreRef_01" name="Base de datos MySQL (tabla contactos)" dataStoreRef="DS_MySQL" />
+    <bpmn:dataStoreReference id="DataStoreRef_02" name="Carpeta archivos/ (fotografías)" dataStoreRef="DS_Archivos" />
+    <bpmn:dataStoreReference id="DataStoreRef_03" name="Base de datos MySQL (tabla contactos)" dataStoreRef="DS_MySQL" />
+    <bpmn:dataStoreReference id="DataStoreRef_04" name="Carpeta archivos/ (fotografías)" dataStoreRef="DS_Archivos" />
+    <bpmn:dataStoreReference id="DataStoreRef_05" name="Carpeta archivos/ (fotografías)" dataStoreRef="DS_Archivos" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Proceso_Actualizar_Contacto">
+    <bpmndi:BPMNPlane id="Plane_Proceso_Actualizar_Contacto" bpmnElement="Collab_Proceso_Actualizar_Contacto">
+      <bpmndi:BPMNShape id="Pool_Proceso_Actualizar_Contacto_di" bpmnElement="Pool_Proceso_Actualizar_Contacto" isHorizontal="true"><dc:Bounds x="160" y="80" width="4570" height="500" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Usuario_di" bpmnElement="Lane_Usuario" isHorizontal="true"><dc:Bounds x="190" y="80" width="4540" height="250" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistema_di" bpmnElement="Lane_Sistema" isHorizontal="true"><dc:Bounds x="190" y="330" width="4540" height="250" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Actualizar_di" bpmnElement="Start_Actualizar"><dc:Bounds x="252" y="132" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SolicitarEdicion_di" bpmnElement="Task_SolicitarEdicion"><dc:Bounds x="360" y="110" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CargarContacto_di" bpmnElement="Task_CargarContacto"><dc:Bounds x="510" y="360" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Existe_di" bpmnElement="GW_Existe" isMarkerVisible="true"><dc:Bounds x="695" y="375" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="655" y="339" width="130" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NoEncontrado_di" bpmnElement="Task_NoEncontrado"><dc:Bounds x="810" y="470" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_NoEncontrado_di" bpmnElement="End_NoEncontrado"><dc:Bounds x="1002" y="492" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MostrarFormulario_di" bpmnElement="Task_MostrarFormulario"><dc:Bounds x="1110" y="360" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ModificarDatos_di" bpmnElement="Task_ModificarDatos"><dc:Bounds x="1260" y="110" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_ReemplazarFoto_di" bpmnElement="GW_ReemplazarFoto" isMarkerVisible="true"><dc:Bounds x="1445" y="125" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1405" y="89" width="130" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NuevaFoto_di" bpmnElement="Task_NuevaFoto"><dc:Bounds x="1560" y="220" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_UnirFoto_di" bpmnElement="GW_UnirFoto" isMarkerVisible="true"><dc:Bounds x="1745" y="125" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EnviarCambios_di" bpmnElement="Task_EnviarCambios"><dc:Bounds x="1860" y="110" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ValidarCsrf_di" bpmnElement="Task_ValidarCsrf"><dc:Bounds x="2010" y="360" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Csrf_di" bpmnElement="GW_Csrf" isMarkerVisible="true"><dc:Bounds x="2195" y="375" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="2155" y="339" width="130" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ErrorCsrf_di" bpmnElement="Task_ErrorCsrf"><dc:Bounds x="2310" y="470" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Rechazada_di" bpmnElement="End_Rechazada"><dc:Bounds x="2502" y="492" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ValidarDatos_di" bpmnElement="Task_ValidarDatos"><dc:Bounds x="2610" y="360" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Datos_di" bpmnElement="GW_Datos" isMarkerVisible="true"><dc:Bounds x="2795" y="375" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="2755" y="339" width="130" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ErrorDatos_di" bpmnElement="Task_ErrorDatos"><dc:Bounds x="2910" y="470" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_HayFoto_di" bpmnElement="GW_HayFoto" isMarkerVisible="true"><dc:Bounds x="3095" y="375" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="3055" y="339" width="130" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_GuardarFoto_di" bpmnElement="Task_GuardarFoto"><dc:Bounds x="3210" y="470" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_UnirGuardar_di" bpmnElement="GW_UnirGuardar" isMarkerVisible="true"><dc:Bounds x="3395" y="375" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Actualizar_di" bpmnElement="Task_Actualizar"><dc:Bounds x="3510" y="360" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Actualizado_di" bpmnElement="GW_Actualizado" isMarkerVisible="true"><dc:Bounds x="3695" y="375" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="3655" y="339" width="130" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Revertir_di" bpmnElement="Task_Revertir"><dc:Bounds x="3810" y="470" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Reemplazada_di" bpmnElement="GW_Reemplazada" isMarkerVisible="true"><dc:Bounds x="3995" y="375" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="3955" y="339" width="130" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BorrarAnterior_di" bpmnElement="Task_BorrarAnterior"><dc:Bounds x="4110" y="470" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_UnirFin_di" bpmnElement="GW_UnirFin" isMarkerVisible="true"><dc:Bounds x="4295" y="375" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MostrarFicha_di" bpmnElement="Task_MostrarFicha"><dc:Bounds x="4410" y="360" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Actualizar_di" bpmnElement="End_Actualizar"><dc:Bounds x="4602" y="382" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataStoreRef_01_di" bpmnElement="DataStoreRef_01"><dc:Bounds x="545" y="620" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataStoreRef_02_di" bpmnElement="DataStoreRef_02"><dc:Bounds x="3245" y="620" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataStoreRef_03_di" bpmnElement="DataStoreRef_03"><dc:Bounds x="3545" y="620" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataStoreRef_04_di" bpmnElement="DataStoreRef_04"><dc:Bounds x="3845" y="620" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataStoreRef_05_di" bpmnElement="DataStoreRef_05"><dc:Bounds x="4145" y="620" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_01_di" bpmnElement="Flow_01">
+        <di:waypoint x="288" y="150" />
+        <di:waypoint x="360" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_di" bpmnElement="Flow_02">
+        <di:waypoint x="480" y="150" />
+        <di:waypoint x="495" y="150" />
+        <di:waypoint x="495" y="400" />
+        <di:waypoint x="510" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_di" bpmnElement="Flow_03">
+        <di:waypoint x="630" y="400" />
+        <di:waypoint x="695" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_di" bpmnElement="Flow_04">
+        <di:waypoint x="745" y="400" />
+        <di:waypoint x="1110" y="400" />
+        <bpmndi:BPMNLabel><dc:Bounds x="748" y="380" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05_di" bpmnElement="Flow_05">
+        <di:waypoint x="720" y="425" />
+        <di:waypoint x="720" y="510" />
+        <di:waypoint x="810" y="510" />
+        <bpmndi:BPMNLabel><dc:Bounds x="723" y="490" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06_di" bpmnElement="Flow_06">
+        <di:waypoint x="930" y="510" />
+        <di:waypoint x="1002" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07_di" bpmnElement="Flow_07">
+        <di:waypoint x="1230" y="400" />
+        <di:waypoint x="1245" y="400" />
+        <di:waypoint x="1245" y="150" />
+        <di:waypoint x="1260" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08_di" bpmnElement="Flow_08">
+        <di:waypoint x="1380" y="150" />
+        <di:waypoint x="1445" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09_di" bpmnElement="Flow_09">
+        <di:waypoint x="1495" y="150" />
+        <di:waypoint x="1745" y="150" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1498" y="130" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="1470" y="175" />
+        <di:waypoint x="1470" y="260" />
+        <di:waypoint x="1560" y="260" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1473" y="240" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="1680" y="260" />
+        <di:waypoint x="1770" y="260" />
+        <di:waypoint x="1770" y="175" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="1795" y="150" />
+        <di:waypoint x="1860" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <di:waypoint x="1980" y="150" />
+        <di:waypoint x="1995" y="150" />
+        <di:waypoint x="1995" y="400" />
+        <di:waypoint x="2010" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <di:waypoint x="2130" y="400" />
+        <di:waypoint x="2195" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <di:waypoint x="2245" y="400" />
+        <di:waypoint x="2610" y="400" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2248" y="380" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <di:waypoint x="2220" y="425" />
+        <di:waypoint x="2220" y="510" />
+        <di:waypoint x="2310" y="510" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2223" y="490" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <di:waypoint x="2430" y="510" />
+        <di:waypoint x="2502" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <di:waypoint x="2730" y="400" />
+        <di:waypoint x="2795" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <di:waypoint x="2845" y="400" />
+        <di:waypoint x="3095" y="400" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2848" y="380" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20">
+        <di:waypoint x="2820" y="425" />
+        <di:waypoint x="2820" y="510" />
+        <di:waypoint x="2910" y="510" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2823" y="490" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21">
+        <di:waypoint x="2970" y="550" />
+        <di:waypoint x="2970" y="566" />
+        <di:waypoint x="1320" y="566" />
+        <di:waypoint x="1320" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_22_di" bpmnElement="Flow_22">
+        <di:waypoint x="3145" y="400" />
+        <di:waypoint x="3395" y="400" />
+        <bpmndi:BPMNLabel><dc:Bounds x="3148" y="380" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_23_di" bpmnElement="Flow_23">
+        <di:waypoint x="3120" y="425" />
+        <di:waypoint x="3120" y="510" />
+        <di:waypoint x="3210" y="510" />
+        <bpmndi:BPMNLabel><dc:Bounds x="3123" y="490" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_24_di" bpmnElement="Flow_24">
+        <di:waypoint x="3330" y="510" />
+        <di:waypoint x="3420" y="510" />
+        <di:waypoint x="3420" y="425" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_25_di" bpmnElement="Flow_25">
+        <di:waypoint x="3445" y="400" />
+        <di:waypoint x="3510" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_26_di" bpmnElement="Flow_26">
+        <di:waypoint x="3630" y="400" />
+        <di:waypoint x="3695" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_27_di" bpmnElement="Flow_27">
+        <di:waypoint x="3745" y="400" />
+        <di:waypoint x="3995" y="400" />
+        <bpmndi:BPMNLabel><dc:Bounds x="3748" y="380" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_28_di" bpmnElement="Flow_28">
+        <di:waypoint x="3720" y="425" />
+        <di:waypoint x="3720" y="510" />
+        <di:waypoint x="3810" y="510" />
+        <bpmndi:BPMNLabel><dc:Bounds x="3723" y="490" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_29_di" bpmnElement="Flow_29">
+        <di:waypoint x="3870" y="550" />
+        <di:waypoint x="3870" y="566" />
+        <di:waypoint x="1320" y="566" />
+        <di:waypoint x="1320" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_30_di" bpmnElement="Flow_30">
+        <di:waypoint x="4045" y="400" />
+        <di:waypoint x="4295" y="400" />
+        <bpmndi:BPMNLabel><dc:Bounds x="4048" y="380" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_31_di" bpmnElement="Flow_31">
+        <di:waypoint x="4020" y="425" />
+        <di:waypoint x="4020" y="510" />
+        <di:waypoint x="4110" y="510" />
+        <bpmndi:BPMNLabel><dc:Bounds x="4023" y="490" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_32_di" bpmnElement="Flow_32">
+        <di:waypoint x="4230" y="510" />
+        <di:waypoint x="4320" y="510" />
+        <di:waypoint x="4320" y="425" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_33_di" bpmnElement="Flow_33">
+        <di:waypoint x="4345" y="400" />
+        <di:waypoint x="4410" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_34_di" bpmnElement="Flow_34">
+        <di:waypoint x="4530" y="400" />
+        <di:waypoint x="4602" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataAssoc_01_di" bpmnElement="DataAssoc_01">
+        <di:waypoint x="570" y="620" />
+        <di:waypoint x="570" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataAssoc_02_di" bpmnElement="DataAssoc_02">
+        <di:waypoint x="3270" y="550" />
+        <di:waypoint x="3270" y="620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataAssoc_03_di" bpmnElement="DataAssoc_03">
+        <di:waypoint x="3570" y="440" />
+        <di:waypoint x="3570" y="620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataAssoc_04_di" bpmnElement="DataAssoc_04">
+        <di:waypoint x="3870" y="550" />
+        <di:waypoint x="3870" y="620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataAssoc_05_di" bpmnElement="DataAssoc_05">
+        <di:waypoint x="4170" y="550" />
+        <di:waypoint x="4170" y="620" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

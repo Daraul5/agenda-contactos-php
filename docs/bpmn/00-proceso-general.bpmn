@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Proceso_Gestion_Agenda" targetNamespace="http://agenda-contactos/bpmn" exporter="Agenda de Contactos" exporterVersion="1.0">
+  <bpmn:dataStore id="DS_MySQL" name="Base de datos MySQL (tabla contactos)" />
+  <bpmn:collaboration id="Collab_Proceso_Gestion_Agenda">
+    <bpmn:participant id="Pool_Proceso_Gestion_Agenda" name="Agenda de Contactos" processRef="Proceso_Gestion_Agenda" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proceso_Gestion_Agenda" name="Gestión general de la agenda de contactos" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Proceso_Gestion_Agenda">
+      <bpmn:lane id="Lane_Usuario" name="Usuario">
+        <bpmn:flowNodeRef>Start_Gestion</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_AbrirAgenda</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Operacion</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Call_Consultar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Call_Registrar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Call_Actualizar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Call_Eliminar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_UnirOperacion</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Otra</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Gestion</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Sistema" name="Sistema Agenda Web">
+        <bpmn:flowNodeRef>Task_MostrarDirectorio</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Gestion" name="Usuario requiere gestionar sus contactos">
+      <bpmn:outgoing>Flow_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_AbrirAgenda" name="Abrir la agenda web">
+      <bpmn:incoming>Flow_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_MostrarDirectorio" name="Mostrar directorio de contactos">
+      <bpmn:incoming>Flow_02</bpmn:incoming>
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_03</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="DataAssoc_01"><bpmn:sourceRef>DataStoreRef_01</bpmn:sourceRef></bpmn:dataInputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GW_Operacion" name="¿Qué operación desea realizar?">
+      <bpmn:incoming>Flow_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_04</bpmn:outgoing>
+      <bpmn:outgoing>Flow_05</bpmn:outgoing>
+      <bpmn:outgoing>Flow_06</bpmn:outgoing>
+      <bpmn:outgoing>Flow_07</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:callActivity id="Call_Consultar" name="Consultar y buscar contacto" calledElement="Proceso_Consultar_Contacto">
+      <bpmn:incoming>Flow_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_08</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:callActivity id="Call_Registrar" name="Registrar contacto" calledElement="Proceso_Registrar_Contacto">
+      <bpmn:incoming>Flow_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_09</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:callActivity id="Call_Actualizar" name="Actualizar contacto" calledElement="Proceso_Actualizar_Contacto">
+      <bpmn:incoming>Flow_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:callActivity id="Call_Eliminar" name="Eliminar contacto" calledElement="Proceso_Eliminar_Contacto">
+      <bpmn:incoming>Flow_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:exclusiveGateway id="GW_UnirOperacion" name="">
+      <bpmn:incoming>Flow_08</bpmn:incoming>
+      <bpmn:incoming>Flow_09</bpmn:incoming>
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="GW_Otra" name="¿Realizar otra operación?">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Gestion" name="Gestión de contactos finalizada">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="Start_Gestion" targetRef="Task_AbrirAgenda" />
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="Task_AbrirAgenda" targetRef="Task_MostrarDirectorio" />
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="Task_MostrarDirectorio" targetRef="GW_Operacion" />
+    <bpmn:sequenceFlow id="Flow_04" name="Consultar" sourceRef="GW_Operacion" targetRef="Call_Consultar" />
+    <bpmn:sequenceFlow id="Flow_05" name="Registrar" sourceRef="GW_Operacion" targetRef="Call_Registrar" />
+    <bpmn:sequenceFlow id="Flow_06" name="Actualizar" sourceRef="GW_Operacion" targetRef="Call_Actualizar" />
+    <bpmn:sequenceFlow id="Flow_07" name="Eliminar" sourceRef="GW_Operacion" targetRef="Call_Eliminar" />
+    <bpmn:sequenceFlow id="Flow_08" sourceRef="Call_Consultar" targetRef="GW_UnirOperacion" />
+    <bpmn:sequenceFlow id="Flow_09" sourceRef="Call_Registrar" targetRef="GW_UnirOperacion" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Call_Actualizar" targetRef="GW_UnirOperacion" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Call_Eliminar" targetRef="GW_UnirOperacion" />
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="GW_UnirOperacion" targetRef="GW_Otra" />
+    <bpmn:sequenceFlow id="Flow_13" name="Sí" sourceRef="GW_Otra" targetRef="Task_MostrarDirectorio" />
+    <bpmn:sequenceFlow id="Flow_14" name="No" sourceRef="GW_Otra" targetRef="End_Gestion" />
+    <bpmn:dataStoreReference id="DataStoreRef_01" name="Base de datos MySQL (tabla contactos)" dataStoreRef="DS_MySQL" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Proceso_Gestion_Agenda">
+    <bpmndi:BPMNPlane id="Plane_Proceso_Gestion_Agenda" bpmnElement="Collab_Proceso_Gestion_Agenda">
+      <bpmndi:BPMNShape id="Pool_Proceso_Gestion_Agenda_di" bpmnElement="Pool_Proceso_Gestion_Agenda" isHorizontal="true"><dc:Bounds x="160" y="80" width="1270" height="610" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Usuario_di" bpmnElement="Lane_Usuario" isHorizontal="true"><dc:Bounds x="190" y="80" width="1240" height="470" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistema_di" bpmnElement="Lane_Sistema" isHorizontal="true"><dc:Bounds x="190" y="550" width="1240" height="140" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Gestion_di" bpmnElement="Start_Gestion"><dc:Bounds x="252" y="132" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AbrirAgenda_di" bpmnElement="Task_AbrirAgenda"><dc:Bounds x="360" y="110" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_MostrarDirectorio_di" bpmnElement="Task_MostrarDirectorio"><dc:Bounds x="510" y="580" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Operacion_di" bpmnElement="GW_Operacion" isMarkerVisible="true"><dc:Bounds x="695" y="125" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="655" y="89" width="130" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Call_Consultar_di" bpmnElement="Call_Consultar"><dc:Bounds x="810" y="110" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Call_Registrar_di" bpmnElement="Call_Registrar"><dc:Bounds x="810" y="220" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Call_Actualizar_di" bpmnElement="Call_Actualizar"><dc:Bounds x="810" y="330" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Call_Eliminar_di" bpmnElement="Call_Eliminar"><dc:Bounds x="810" y="440" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_UnirOperacion_di" bpmnElement="GW_UnirOperacion" isMarkerVisible="true"><dc:Bounds x="995" y="125" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Otra_di" bpmnElement="GW_Otra" isMarkerVisible="true"><dc:Bounds x="1145" y="125" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1105" y="89" width="130" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Gestion_di" bpmnElement="End_Gestion"><dc:Bounds x="1302" y="132" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataStoreRef_01_di" bpmnElement="DataStoreRef_01"><dc:Bounds x="545" y="730" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_01_di" bpmnElement="Flow_01">
+        <di:waypoint x="288" y="150" />
+        <di:waypoint x="360" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_di" bpmnElement="Flow_02">
+        <di:waypoint x="480" y="150" />
+        <di:waypoint x="495" y="150" />
+        <di:waypoint x="495" y="620" />
+        <di:waypoint x="510" y="620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_di" bpmnElement="Flow_03">
+        <di:waypoint x="630" y="620" />
+        <di:waypoint x="662.5" y="620" />
+        <di:waypoint x="662.5" y="150" />
+        <di:waypoint x="695" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_di" bpmnElement="Flow_04">
+        <di:waypoint x="745" y="150" />
+        <di:waypoint x="810" y="150" />
+        <bpmndi:BPMNLabel><dc:Bounds x="748" y="130" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05_di" bpmnElement="Flow_05">
+        <di:waypoint x="720" y="175" />
+        <di:waypoint x="720" y="260" />
+        <di:waypoint x="810" y="260" />
+        <bpmndi:BPMNLabel><dc:Bounds x="723" y="240" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06_di" bpmnElement="Flow_06">
+        <di:waypoint x="720" y="175" />
+        <di:waypoint x="720" y="370" />
+        <di:waypoint x="810" y="370" />
+        <bpmndi:BPMNLabel><dc:Bounds x="723" y="350" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07_di" bpmnElement="Flow_07">
+        <di:waypoint x="720" y="175" />
+        <di:waypoint x="720" y="480" />
+        <di:waypoint x="810" y="480" />
+        <bpmndi:BPMNLabel><dc:Bounds x="723" y="460" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08_di" bpmnElement="Flow_08">
+        <di:waypoint x="930" y="150" />
+        <di:waypoint x="995" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09_di" bpmnElement="Flow_09">
+        <di:waypoint x="930" y="260" />
+        <di:waypoint x="1020" y="260" />
+        <di:waypoint x="1020" y="175" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="930" y="370" />
+        <di:waypoint x="1020" y="370" />
+        <di:waypoint x="1020" y="175" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="930" y="480" />
+        <di:waypoint x="1020" y="480" />
+        <di:waypoint x="1020" y="175" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="1045" y="150" />
+        <di:waypoint x="1145" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <di:waypoint x="1170" y="175" />
+        <di:waypoint x="1170" y="676" />
+        <di:waypoint x="570" y="676" />
+        <di:waypoint x="570" y="660" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1133" y="656" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <di:waypoint x="1195" y="150" />
+        <di:waypoint x="1302" y="150" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1198" y="130" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataAssoc_01_di" bpmnElement="DataAssoc_01">
+        <di:waypoint x="570" y="730" />
+        <di:waypoint x="570" y="660" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

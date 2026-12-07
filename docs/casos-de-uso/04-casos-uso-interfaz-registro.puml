@@ -1,0 +1,87 @@
+@startuml
+title Casos de uso de la interfaz - Pantalla Nuevo Contacto
+
+left to right direction
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle rectangle
+
+actor Usuario
+
+rectangle "Pantalla: Nuevo Contacto (crear.php)" {
+
+  ' --- Caso principal (columna izquierda) ---
+  usecase "Registrar un contacto" as UC1
+
+  ' --- Datos capturados (jerarquía de campos) ---
+  usecase "Capturar datos del contacto" as UC2
+  usecase "Nombre" as UC2_1
+  usecase "Apellido" as UC2_2
+  usecase "Teléfono" as UC2_3
+  usecase "Correo electrónico" as UC2_4
+  usecase "Dirección" as UC2_5
+  usecase "Notas u observaciones" as UC2_6
+
+  ' --- Fotografía (jerarquía de acciones) ---
+  usecase "Adjuntar fotografía" as UC3
+  usecase "Seleccionar archivo" as UC3_1
+  usecase "Previsualizar imagen" as UC3_2
+
+  ' --- Validaciones (jerarquía de reglas) ---
+  usecase "Validar información" as UC4
+  usecase "Campos obligatorios" as UC4_1
+  usecase "Formato de teléfono" as UC4_2
+  usecase "Formato de correo" as UC4_3
+  usecase "Extensión y tipo MIME" as UC4_4
+  usecase "Tamaño máximo de 3 MB" as UC4_5
+
+  ' --- Acciones de la pantalla ---
+  usecase "Mostrar formulario" as UC5
+  usecase "Guardar contacto" as UC6
+  usecase "Cancelar registro" as UC7
+  usecase "Mostrar mensaje de éxito" as UC8
+  usecase "Mostrar errores y conservar datos" as UC9
+  usecase "Regresar al directorio" as UC10
+
+  ' --- Generalizaciones (Padre <|-- Hijo) ---
+  UC2 <|-- UC2_1
+  UC2 <|-- UC2_2
+  UC2 <|-- UC2_3
+  UC2 <|-- UC2_4
+  UC2 <|-- UC2_5
+  UC2 <|-- UC2_6
+
+  UC3 <|-- UC3_1
+
+  UC4 <|-- UC4_1
+  UC4 <|-- UC4_2
+  UC4 <|-- UC4_3
+  UC4 <|-- UC4_4
+  UC4 <|-- UC4_5
+
+  ' --- Include: pasos obligatorios del registro ---
+  UC1 ..> UC5 : <<include>>
+  UC1 ..> UC2 : <<include>>
+  UC1 ..> UC3 : <<include>>
+  UC1 ..> UC4 : <<include>>
+  UC1 ..> UC6 : <<include>>
+  UC1 ..> UC8 : <<include>>
+
+  ' --- Extend: acciones opcionales o alternativas ---
+  UC3_1 <.. UC3_2 : <<extend>>
+  UC4 <.. UC9 : <<extend>>
+  UC1 <.. UC7 : <<extend>>
+  UC8 <.. UC10 : <<extend>>
+
+  ' --- Enlaces ocultos para conservar la jerarquía visual ---
+  UC1 -[hidden]-> UC2_1
+  UC2 -[hidden]-> UC3_1
+  UC4 -[hidden]-> UC5
+  UC6 -[hidden]-> UC8
+}
+
+' Asociaciones del actor (sin punta de flecha)
+Usuario -- UC1
+Usuario -- UC7
+Usuario -- UC10
+@enduml

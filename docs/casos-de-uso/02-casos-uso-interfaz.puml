@@ -1,0 +1,103 @@
+@startuml
+title Diagrama de casos de uso de la interfaz - Mapa general de pantallas
+
+left to right direction
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle rectangle
+
+actor Usuario
+
+rectangle "Interfaz web de la Agenda de Contactos" {
+
+  ' --- Pantallas principales (columna izquierda) ---
+  usecase "Pantallas de la interfaz" as UI0
+
+  usecase "Directorio de contactos" as UI1
+  usecase "Nuevo contacto" as UI2
+  usecase "Detalle del contacto" as UI3
+  usecase "Edición del contacto" as UI4
+  usecase "Confirmar eliminación" as UI5
+
+  ' --- Acciones y subpantallas (columna derecha) ---
+  usecase "Listar contactos" as UI1_1
+  usecase "Buscar / filtrar" as UI1_2
+  usecase "Limpiar filtro" as UI1_3
+  usecase "Mostrar estado vacío" as UI1_4
+  usecase "Abrir ficha" as UI1_5
+
+  usecase "Completar formulario" as UI2_1
+  usecase "Adjuntar fotografía" as UI2_2
+  usecase "Previsualizar fotografía" as UI2_3
+  usecase "Guardar contacto" as UI2_4
+  usecase "Cancelar registro" as UI2_5
+
+  usecase "Mostrar perfil completo" as UI3_1
+  usecase "Contactar por teléfono" as UI3_2
+  usecase "Enviar correo" as UI3_3
+  usecase "Volver al directorio" as UI3_4
+
+  usecase "Cargar datos actuales" as UI4_1
+  usecase "Reemplazar fotografía" as UI4_2
+  usecase "Conservar fotografía" as UI4_3
+  usecase "Actualizar datos" as UI4_4
+  usecase "Cancelar edición" as UI4_5
+
+  usecase "Solicitar confirmación" as UI5_1
+  usecase "Eliminar definitivamente" as UI5_2
+  usecase "Cancelar eliminación" as UI5_3
+
+  ' --- Generalización de pantallas (Padre <|-- Hijo) ---
+  UI0 <|-- UI1
+  UI0 <|-- UI2
+  UI0 <|-- UI3
+  UI0 <|-- UI4
+  UI0 <|-- UI5
+
+  ' --- Relaciones include / extend entre pantallas y acciones ---
+  UI1 ..> UI1_1 : <<include>>
+  UI2 ..> UI2_1 : <<include>>
+  UI2 ..> UI2_2 : <<include>>
+  UI2 ..> UI2_4 : <<include>>
+  UI3 ..> UI3_1 : <<include>>
+  UI4 ..> UI4_1 : <<include>>
+  UI4 ..> UI4_4 : <<include>>
+  UI5 ..> UI5_1 : <<include>>
+  UI5 ..> UI5_2 : <<include>>
+
+  UI1 <.. UI1_2 : <<extend>>
+  UI1 <.. UI1_3 : <<extend>>
+  UI1 <.. UI1_4 : <<extend>>
+  UI1 <.. UI1_5 : <<extend>>
+  UI1 <.. UI3 : <<extend>>
+  UI1 <.. UI2 : <<extend>>
+
+  UI2_2 <.. UI2_3 : <<extend>>
+  UI2 <.. UI2_5 : <<extend>>
+
+  UI3 <.. UI3_2 : <<extend>>
+  UI3 <.. UI3_3 : <<extend>>
+  UI3 <.. UI3_4 : <<extend>>
+  UI3 <.. UI4 : <<extend>>
+  UI3 <.. UI5 : <<extend>>
+
+  UI4 <.. UI4_2 : <<extend>>
+  UI4 <.. UI4_3 : <<extend>>
+  UI4 <.. UI4_5 : <<extend>>
+
+  UI5 <.. UI5_3 : <<extend>>
+
+  ' --- Enlaces ocultos para ordenar las subpantallas ---
+  UI0 -[hidden]-> UI1_1
+  UI1 -[hidden]-> UI2_1
+  UI3 -[hidden]-> UI4_1
+  UI5 -[hidden]-> UI5_1
+}
+
+' Asociaciones del actor (sin punta de flecha)
+Usuario -- UI1
+Usuario -- UI2
+Usuario -- UI3
+Usuario -- UI4
+Usuario -- UI5
+@enduml

@@ -1,0 +1,166 @@
+@startuml
+title Diagrama de clases - Agenda de Contactos (diseño conceptual)
+
+skinparam shadowing false
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "Capa de presentación (Boundary)" {
+
+  abstract class "VistaBase" as VistaBase <<Boundary>> {
+    + renderizar(contenido : string) : void
+    + incluirCabecera() : void
+    + incluirPie() : void
+  }
+
+  class "index.php\nDirectorio" as VDirectorio <<Vista>>
+  class "crear.php\nNuevo contacto" as VCrear <<Vista>>
+  class "ver.php\nDetalle" as VVer <<Vista>>
+  class "editar.php\nEdición" as VEditar <<Vista>>
+  class "eliminar.php\nConfirmación" as VEliminar <<Vista>>
+}
+
+package "Capa de control (Control)" {
+
+  class "AgendaController" as Control <<Control>> {
+    + listar(q : string) : Contacto[*]
+    + obtener(id : int) : Contacto
+    + registrar(datos : array, foto : Fotografia) : Resultado
+    + actualizar(datos : array, foto : Fotografia) : Resultado
+    + eliminar(id : int) : Resultado
+    + buscar(q : string) : Contacto[*]
+  }
+
+  class "ValidadorContacto" as Validador <<Control>> {
+    + validarDatos(datos : array) : array
+    + validarImagen(foto : Fotografia) : array
+    + esTelefonoValido(telefono : string) : bool
+    + esCorreoValido(correo : string) : bool
+  }
+
+  class "Resultado" as Resultado <<DTO>> {
+    + exito : bool
+    + mensaje : string
+    + errores : array
+  }
+}
+
+package "Modelo de dominio" {
+
+  class "Contacto" as Contacto <<Entity>> {
+    - id : int
+    - nombre : string
+    - apellido : string
+    - telefono : string
+    - email : string
+    - direccion : string
+    - notas : string
+    - fechaRegistro : DateTime
+    - fotografia : Fotografia
+    + nombreCompleto() : string
+    + tieneFotografia() : bool
+  }
+
+  class "Fotografia" as Fotografia <<Value Object>> {
+    - nombreArchivo : string
+    - ruta : string
+    - tipoMime : string
+    - tamanio : int
+    + esValida() : bool
+    + esProtegida() : bool
+    + rutaPublica() : string
+  }
+}
+
+package "Infraestructura" {
+
+  class "ContactoDAO" as DAO <<Repository>> {
+    - pdo : PDO
+    + listar() : Contacto[*]
+    + buscar(q : string) : Contacto[*]
+    + obtenerPorId(id : int) : Contacto
+    + insertar(contacto : Contacto) : int
+    + actualizar(contacto : Contacto) : bool
+    + eliminar(id : int) : bool
+  }
+
+  class "ConexionPDO" as Conexion <<Singleton>> {
+    - instancia : PDO
+    + obtener() : PDO
+  }
+
+  class "GestorFotografia" as Fotos <<Service>> {
+    + validar(foto : Fotografia) : array
+    + guardar(foto : Fotografia) : string
+    + reemplazar(anterior : string, nueva : string) : bool
+    + eliminar(nombre : string) : bool
+    + esImagenProtegida(nombre : string) : bool
+  }
+
+  class "Seguridad" as Seguridad <<Utility>> {
+    + e(texto : string) : string
+    + generarCsrfToken() : string
+    + validarCsrfToken(token : string) : bool
+  }
+
+  class "MensajeFlash" as Flash <<Utility>> {
+    + establecer(tipo : string, mensaje : string) : void
+    + obtener() : array
+  }
+}
+
+' --- Herencia de las vistas ---
+VistaBase <|-- VDirectorio
+VistaBase <|-- VCrear
+VistaBase <|-- VVer
+VistaBase <|-- VEditar
+VistaBase <|-- VEliminar
+
+' --- Asociaciones de las vistas hacia el control ---
+VDirectorio --> Control : usa
+VCrear --> Control : usa
+VVer --> Control : usa
+VEditar --> Control : usa
+VEliminar --> Control : usa
+
+' --- Dependencias del controlador ---
+Control "1" --> "1" DAO : persiste
+Control "1" --> "1" Validador : valida
+Control "1" --> "1" Fotos : gestiona
+Control "1" --> "1" Flash : notifica
+Control ..> Seguridad : sanitiza / CSRF
+Control ..> Resultado : devuelve
+
+' --- Relaciones de dominio e infraestructura ---
+DAO "1" --> "0..*" Contacto : gestiona
+DAO "1" --> "1" Conexion : usa
+Contacto "1" *-- "0..1" Fotografia : contiene
+Validador ..> Contacto : valida
+Validador ..> Fotografia : valida
+Fotos ..> Fotografia : almacena
+
+' --- Trazabilidad con los archivos reales del proyecto ---
+note bottom of Control
+  Implementación procedimental real:
+  index.php, guardar.php, actualizar.php,
+  eliminar.php y ver.php
+end note
+
+note bottom of DAO
+  Implementado con PDO en:
+  index.php, ver.php, editar.php,
+  guardar.php, actualizar.php, eliminar.php
+end note
+
+note bottom of Fotos
+  Implementado con:
+  move_uploaded_file(), finfo, unlink()
+  y la carpeta archivos/
+end note
+
+note bottom of Seguridad
+  Funciones reales en config/db.php:
+  e(), getCsrfToken(), validateCsrfToken()
+end note
+@enduml

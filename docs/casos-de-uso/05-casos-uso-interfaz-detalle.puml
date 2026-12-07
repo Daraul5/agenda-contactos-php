@@ -1,0 +1,71 @@
+@startuml
+title Casos de uso de la interfaz - Pantalla Detalle del Contacto
+
+left to right direction
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle rectangle
+
+actor Usuario
+
+rectangle "Pantalla: Detalle del Contacto (ver.php)" {
+
+  ' --- Caso principal (columna izquierda) ---
+  usecase "Consultar ficha del contacto" as UC1
+
+  ' --- Información mostrada (jerarquía de datos) ---
+  usecase "Mostrar información del contacto" as UC2
+  usecase "Fotografía de perfil" as UC2_1
+  usecase "Nombre completo e ID" as UC2_2
+  usecase "Teléfono principal" as UC2_3
+  usecase "Correo electrónico" as UC2_4
+  usecase "Dirección" as UC2_5
+  usecase "Notas u observaciones" as UC2_6
+  usecase "Fecha de alta" as UC2_7
+
+  ' --- Acciones disponibles ---
+  usecase "Volver al directorio" as UC3
+  usecase "Abrir edición" as UC4
+  usecase "Abrir confirmación de borrado" as UC5
+  usecase "Llamar por teléfono" as UC6
+  usecase "Enviar correo electrónico" as UC7
+  usecase "Validar identificador" as UC8
+  usecase "Informar contacto inexistente" as UC9
+  usecase "Usar fotografía por defecto" as UC10
+
+  ' --- Generalizaciones (Padre <|-- Hijo) ---
+  UC2 <|-- UC2_1
+  UC2 <|-- UC2_2
+  UC2 <|-- UC2_3
+  UC2 <|-- UC2_4
+  UC2 <|-- UC2_5
+  UC2 <|-- UC2_6
+  UC2 <|-- UC2_7
+
+  ' --- Include: pasos obligatorios de la consulta ---
+  UC1 ..> UC8 : <<include>>
+  UC1 ..> UC2 : <<include>>
+  UC1 ..> UC10 : <<include>>
+
+  ' --- Extend: acciones opcionales o alternativas ---
+  UC1 <.. UC3 : <<extend>>
+  UC1 <.. UC4 : <<extend>>
+  UC1 <.. UC5 : <<extend>>
+  UC1 <.. UC6 : <<extend>>
+  UC1 <.. UC7 : <<extend>>
+  UC8 <.. UC9 : <<extend>>
+
+  ' --- Enlaces ocultos para conservar la jerarquía visual ---
+  UC1 -[hidden]-> UC2_1
+  UC2 -[hidden]-> UC3
+  UC5 -[hidden]-> UC8
+}
+
+' Asociaciones del actor (sin punta de flecha)
+Usuario -- UC1
+Usuario -- UC3
+Usuario -- UC4
+Usuario -- UC5
+Usuario -- UC6
+Usuario -- UC7
+@enduml
