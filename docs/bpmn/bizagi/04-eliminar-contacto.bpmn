@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Proceso_Eliminar_Contacto" targetNamespace="http://agenda-contactos/bpmn" exporter="Agenda de Contactos" exporterVersion="1.0" typeLanguage="http://www.w3.org/2001/XMLSchema" expressionLanguage="http://www.w3.org/1999/XPath">
+  <collaboration id="Collab_Proceso_Eliminar_Contacto">
+    <participant id="Pool_Proceso_Eliminar_Contacto" name="Agenda de Contactos" processRef="Proceso_Eliminar_Contacto"/>
+  </collaboration>
+  <process id="Proceso_Eliminar_Contacto" name="Eliminar contacto" isExecutable="false">
+    <laneSet id="LaneSet_Proceso_Eliminar_Contacto">
+      <lane id="Lane_Usuario" name="Usuario">
+        <flowNodeRef>Start_Eliminar</flowNodeRef>
+        <flowNodeRef>Task_SolicitarBaja</flowNodeRef>
+        <flowNodeRef>GW_Confirma</flowNodeRef>
+        <flowNodeRef>Task_Cancelar</flowNodeRef>
+        <flowNodeRef>End_Conservado</flowNodeRef>
+        <flowNodeRef>Task_Confirmar</flowNodeRef>
+      </lane>
+      <lane id="Lane_Sistema" name="Sistema Agenda Web">
+        <flowNodeRef>Task_CargarContacto</flowNodeRef>
+        <flowNodeRef>GW_Existe</flowNodeRef>
+        <flowNodeRef>Task_NoEncontrado</flowNodeRef>
+        <flowNodeRef>End_NoEncontrado</flowNodeRef>
+        <flowNodeRef>Task_Confirmacion</flowNodeRef>
+        <flowNodeRef>Task_ValidarCsrf</flowNodeRef>
+        <flowNodeRef>GW_Csrf</flowNodeRef>
+        <flowNodeRef>Task_ErrorCsrf</flowNodeRef>
+        <flowNodeRef>End_Rechazada</flowNodeRef>
+        <flowNodeRef>Task_BorrarRegistro</flowNodeRef>
+        <flowNodeRef>GW_Protegida</flowNodeRef>
+        <flowNodeRef>Task_BorrarFoto</flowNodeRef>
+        <flowNodeRef>GW_UnirFoto</flowNodeRef>
+        <flowNodeRef>Task_Exito</flowNodeRef>
+        <flowNodeRef>End_Eliminar</flowNodeRef>
+      </lane>
+    </laneSet>
+    <startEvent id="Start_Eliminar" name="Necesita eliminar un contacto">
+      <outgoing>Flow_01</outgoing>
+    </startEvent>
+    <userTask id="Task_SolicitarBaja" name="Seleccionar Eliminar en un contacto">
+      <incoming>Flow_01</incoming>
+      <outgoing>Flow_02</outgoing>
+    </userTask>
+    <serviceTask id="Task_CargarContacto" name="Validar ID y cargar contacto">
+      <incoming>Flow_02</incoming>
+      <outgoing>Flow_03</outgoing>
+      </serviceTask>
+    <exclusiveGateway id="GW_Existe" name="¿El contacto existe?">
+      <incoming>Flow_03</incoming>
+      <outgoing>Flow_04</outgoing>
+      <outgoing>Flow_05</outgoing>
+    </exclusiveGateway>
+    <serviceTask id="Task_NoEncontrado" name="Notificar contacto no encontrado">
+      <incoming>Flow_05</incoming>
+      <outgoing>Flow_06</outgoing>
+    </serviceTask>
+    <endEvent id="End_NoEncontrado" name="Eliminación cancelada">
+      <incoming>Flow_06</incoming>
+    </endEvent>
+    <serviceTask id="Task_Confirmacion" name="Mostrar pantalla de confirmación">
+      <incoming>Flow_04</incoming>
+      <outgoing>Flow_07</outgoing>
+    </serviceTask>
+    <exclusiveGateway id="GW_Confirma" name="¿Confirma la eliminación?">
+      <incoming>Flow_07</incoming>
+      <outgoing>Flow_08</outgoing>
+      <outgoing>Flow_09</outgoing>
+    </exclusiveGateway>
+    <userTask id="Task_Cancelar" name="Cancelar y volver al directorio">
+      <incoming>Flow_09</incoming>
+      <outgoing>Flow_10</outgoing>
+    </userTask>
+    <endEvent id="End_Conservado" name="Contacto conservado">
+      <incoming>Flow_10</incoming>
+    </endEvent>
+    <userTask id="Task_Confirmar" name="Confirmar eliminación">
+      <incoming>Flow_08</incoming>
+      <outgoing>Flow_11</outgoing>
+    </userTask>
+    <serviceTask id="Task_ValidarCsrf" name="Validar token CSRF">
+      <incoming>Flow_11</incoming>
+      <outgoing>Flow_12</outgoing>
+    </serviceTask>
+    <exclusiveGateway id="GW_Csrf" name="¿Token válido?">
+      <incoming>Flow_12</incoming>
+      <outgoing>Flow_13</outgoing>
+      <outgoing>Flow_14</outgoing>
+    </exclusiveGateway>
+    <serviceTask id="Task_ErrorCsrf" name="Notificar error de seguridad">
+      <incoming>Flow_14</incoming>
+      <outgoing>Flow_15</outgoing>
+    </serviceTask>
+    <endEvent id="End_Rechazada" name="Eliminación rechazada">
+      <incoming>Flow_15</incoming>
+    </endEvent>
+    <serviceTask id="Task_BorrarRegistro" name="Eliminar registro de la base de datos">
+      <incoming>Flow_13</incoming>
+      <outgoing>Flow_16</outgoing>
+      </serviceTask>
+    <exclusiveGateway id="GW_Protegida" name="¿Fotografía protegida o inexistente?">
+      <incoming>Flow_16</incoming>
+      <outgoing>Flow_17</outgoing>
+      <outgoing>Flow_18</outgoing>
+    </exclusiveGateway>
+    <serviceTask id="Task_BorrarFoto" name="Eliminar archivo de fotografía">
+      <incoming>Flow_18</incoming>
+      <outgoing>Flow_19</outgoing>
+      </serviceTask>
+    <exclusiveGateway id="GW_UnirFoto" name="">
+      <incoming>Flow_17</incoming>
+      <incoming>Flow_19</incoming>
+      <outgoing>Flow_20</outgoing>
+    </exclusiveGateway>
+    <serviceTask id="Task_Exito" name="Mostrar mensaje de éxito en el directorio">
+      <incoming>Flow_20</incoming>
+      <outgoing>Flow_21</outgoing>
+    </serviceTask>
+    <endEvent id="End_Eliminar" name="Contacto eliminado">
+      <incoming>Flow_21</incoming>
+    </endEvent>
+    <sequenceFlow id="Flow_01" sourceRef="Start_Eliminar" targetRef="Task_SolicitarBaja"/>
+    <sequenceFlow id="Flow_02" sourceRef="Task_SolicitarBaja" targetRef="Task_CargarContacto"/>
+    <sequenceFlow id="Flow_03" sourceRef="Task_CargarContacto" targetRef="GW_Existe"/>
+    <sequenceFlow id="Flow_04" name="Sí" sourceRef="GW_Existe" targetRef="Task_Confirmacion"/>
+    <sequenceFlow id="Flow_05" name="No" sourceRef="GW_Existe" targetRef="Task_NoEncontrado"/>
+    <sequenceFlow id="Flow_06" sourceRef="Task_NoEncontrado" targetRef="End_NoEncontrado"/>
+    <sequenceFlow id="Flow_07" sourceRef="Task_Confirmacion" targetRef="GW_Confirma"/>
+    <sequenceFlow id="Flow_08" name="Sí" sourceRef="GW_Confirma" targetRef="Task_Confirmar"/>
+    <sequenceFlow id="Flow_09" name="No" sourceRef="GW_Confirma" targetRef="Task_Cancelar"/>
+    <sequenceFlow id="Flow_10" sourceRef="Task_Cancelar" targetRef="End_Conservado"/>
+    <sequenceFlow id="Flow_11" sourceRef="Task_Confirmar" targetRef="Task_ValidarCsrf"/>
+    <sequenceFlow id="Flow_12" sourceRef="Task_ValidarCsrf" targetRef="GW_Csrf"/>
+    <sequenceFlow id="Flow_13" name="Sí" sourceRef="GW_Csrf" targetRef="Task_BorrarRegistro"/>
+    <sequenceFlow id="Flow_14" name="No" sourceRef="GW_Csrf" targetRef="Task_ErrorCsrf"/>
+    <sequenceFlow id="Flow_15" sourceRef="Task_ErrorCsrf" targetRef="End_Rechazada"/>
+    <sequenceFlow id="Flow_16" sourceRef="Task_BorrarRegistro" targetRef="GW_Protegida"/>
+    <sequenceFlow id="Flow_17" name="Sí" sourceRef="GW_Protegida" targetRef="GW_UnirFoto"/>
+    <sequenceFlow id="Flow_18" name="No" sourceRef="GW_Protegida" targetRef="Task_BorrarFoto"/>
+    <sequenceFlow id="Flow_19" sourceRef="Task_BorrarFoto" targetRef="GW_UnirFoto"/>
+    <sequenceFlow id="Flow_20" sourceRef="GW_UnirFoto" targetRef="Task_Exito"/>
+    <sequenceFlow id="Flow_21" sourceRef="Task_Exito" targetRef="End_Eliminar"/>
+    </process>
+  <bpmndi:BPMNDiagram id="Diagram_Proceso_Eliminar_Contacto">
+    <bpmndi:BPMNPlane id="Plane_Proceso_Eliminar_Contacto" bpmnElement="Collab_Proceso_Eliminar_Contacto">
+      <bpmndi:BPMNShape id="Pool_Proceso_Eliminar_Contacto_di" bpmnElement="Pool_Proceso_Eliminar_Contacto" isHorizontal="true"><dc:Bounds x="160" y="80" width="3220" height="500"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Usuario_di" bpmnElement="Lane_Usuario" isHorizontal="true"><dc:Bounds x="190" y="80" width="3190" height="250"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sistema_di" bpmnElement="Lane_Sistema" isHorizontal="true"><dc:Bounds x="190" y="330" width="3190" height="250"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Eliminar_di" bpmnElement="Start_Eliminar"><dc:Bounds x="252" y="132" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SolicitarBaja_di" bpmnElement="Task_SolicitarBaja"><dc:Bounds x="360" y="110" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CargarContacto_di" bpmnElement="Task_CargarContacto"><dc:Bounds x="510" y="360" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Existe_di" bpmnElement="GW_Existe" isMarkerVisible="true"><dc:Bounds x="695" y="375" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="655" y="339" width="130" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NoEncontrado_di" bpmnElement="Task_NoEncontrado"><dc:Bounds x="810" y="470" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_NoEncontrado_di" bpmnElement="End_NoEncontrado"><dc:Bounds x="1002" y="492" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Confirmacion_di" bpmnElement="Task_Confirmacion"><dc:Bounds x="1110" y="360" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Confirma_di" bpmnElement="GW_Confirma" isMarkerVisible="true"><dc:Bounds x="1295" y="125" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1255" y="89" width="130" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Cancelar_di" bpmnElement="Task_Cancelar"><dc:Bounds x="1410" y="220" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Conservado_di" bpmnElement="End_Conservado"><dc:Bounds x="1602" y="242" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Confirmar_di" bpmnElement="Task_Confirmar"><dc:Bounds x="1710" y="110" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ValidarCsrf_di" bpmnElement="Task_ValidarCsrf"><dc:Bounds x="1860" y="360" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Csrf_di" bpmnElement="GW_Csrf" isMarkerVisible="true"><dc:Bounds x="2045" y="375" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="2005" y="339" width="130" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ErrorCsrf_di" bpmnElement="Task_ErrorCsrf"><dc:Bounds x="2160" y="470" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Rechazada_di" bpmnElement="End_Rechazada"><dc:Bounds x="2352" y="492" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BorrarRegistro_di" bpmnElement="Task_BorrarRegistro"><dc:Bounds x="2460" y="360" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Protegida_di" bpmnElement="GW_Protegida" isMarkerVisible="true"><dc:Bounds x="2645" y="375" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="2605" y="339" width="130" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BorrarFoto_di" bpmnElement="Task_BorrarFoto"><dc:Bounds x="2760" y="470" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_UnirFoto_di" bpmnElement="GW_UnirFoto" isMarkerVisible="true"><dc:Bounds x="2945" y="375" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Exito_di" bpmnElement="Task_Exito"><dc:Bounds x="3060" y="360" width="120" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Eliminar_di" bpmnElement="End_Eliminar"><dc:Bounds x="3252" y="382" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_01_di" bpmnElement="Flow_01">
+        <di:waypoint x="288" y="150"/>
+        <di:waypoint x="360" y="150"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_di" bpmnElement="Flow_02">
+        <di:waypoint x="480" y="150"/>
+        <di:waypoint x="495" y="150"/>
+        <di:waypoint x="495" y="400"/>
+        <di:waypoint x="510" y="400"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_di" bpmnElement="Flow_03">
+        <di:waypoint x="630" y="400"/>
+        <di:waypoint x="695" y="400"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_di" bpmnElement="Flow_04">
+        <di:waypoint x="745" y="400"/>
+        <di:waypoint x="1110" y="400"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="748" y="380" width="60" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05_di" bpmnElement="Flow_05">
+        <di:waypoint x="720" y="425"/>
+        <di:waypoint x="720" y="510"/>
+        <di:waypoint x="810" y="510"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="723" y="490" width="60" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06_di" bpmnElement="Flow_06">
+        <di:waypoint x="930" y="510"/>
+        <di:waypoint x="1002" y="510"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07_di" bpmnElement="Flow_07">
+        <di:waypoint x="1230" y="400"/>
+        <di:waypoint x="1262.5" y="400"/>
+        <di:waypoint x="1262.5" y="150"/>
+        <di:waypoint x="1295" y="150"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08_di" bpmnElement="Flow_08">
+        <di:waypoint x="1345" y="150"/>
+        <di:waypoint x="1710" y="150"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1348" y="130" width="60" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09_di" bpmnElement="Flow_09">
+        <di:waypoint x="1320" y="175"/>
+        <di:waypoint x="1320" y="260"/>
+        <di:waypoint x="1410" y="260"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="1323" y="240" width="60" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="1530" y="260"/>
+        <di:waypoint x="1602" y="260"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="1830" y="150"/>
+        <di:waypoint x="1845" y="150"/>
+        <di:waypoint x="1845" y="400"/>
+        <di:waypoint x="1860" y="400"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="1980" y="400"/>
+        <di:waypoint x="2045" y="400"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <di:waypoint x="2095" y="400"/>
+        <di:waypoint x="2460" y="400"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="2098" y="380" width="60" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <di:waypoint x="2070" y="425"/>
+        <di:waypoint x="2070" y="510"/>
+        <di:waypoint x="2160" y="510"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="2073" y="490" width="60" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <di:waypoint x="2280" y="510"/>
+        <di:waypoint x="2352" y="510"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <di:waypoint x="2580" y="400"/>
+        <di:waypoint x="2645" y="400"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <di:waypoint x="2695" y="400"/>
+        <di:waypoint x="2945" y="400"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="2698" y="380" width="60" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <di:waypoint x="2670" y="425"/>
+        <di:waypoint x="2670" y="510"/>
+        <di:waypoint x="2760" y="510"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="2673" y="490" width="60" height="14"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <di:waypoint x="2880" y="510"/>
+        <di:waypoint x="2970" y="510"/>
+        <di:waypoint x="2970" y="425"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20">
+        <di:waypoint x="2995" y="400"/>
+        <di:waypoint x="3060" y="400"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21">
+        <di:waypoint x="3180" y="400"/>
+        <di:waypoint x="3252" y="400"/>
+      </bpmndi:BPMNEdge>
+      </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

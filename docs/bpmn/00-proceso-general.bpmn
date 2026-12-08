@@ -33,7 +33,8 @@
       <bpmn:incoming>Flow_02</bpmn:incoming>
       <bpmn:incoming>Flow_13</bpmn:incoming>
       <bpmn:outgoing>Flow_03</bpmn:outgoing>
-      <bpmn:dataInputAssociation id="DataAssoc_01"><bpmn:sourceRef>DataStoreRef_01</bpmn:sourceRef></bpmn:dataInputAssociation>
+      <bpmn:property id="Property_DataAssoc_01" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataAssoc_01"><bpmn:sourceRef>DataStoreRef_01</bpmn:sourceRef><bpmn:targetRef>Property_DataAssoc_01</bpmn:targetRef></bpmn:dataInputAssociation>
     </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="GW_Operacion" name="¿Qué operación desea realizar?">
       <bpmn:incoming>Flow_03</bpmn:incoming>
@@ -42,19 +43,19 @@
       <bpmn:outgoing>Flow_06</bpmn:outgoing>
       <bpmn:outgoing>Flow_07</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:callActivity id="Call_Consultar" name="Consultar y buscar contacto" calledElement="Proceso_Consultar_Contacto">
+    <bpmn:callActivity id="Call_Consultar" name="Consultar y buscar contacto">
       <bpmn:incoming>Flow_04</bpmn:incoming>
       <bpmn:outgoing>Flow_08</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:callActivity id="Call_Registrar" name="Registrar contacto" calledElement="Proceso_Registrar_Contacto">
+    <bpmn:callActivity id="Call_Registrar" name="Registrar contacto">
       <bpmn:incoming>Flow_05</bpmn:incoming>
       <bpmn:outgoing>Flow_09</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:callActivity id="Call_Actualizar" name="Actualizar contacto" calledElement="Proceso_Actualizar_Contacto">
+    <bpmn:callActivity id="Call_Actualizar" name="Actualizar contacto">
       <bpmn:incoming>Flow_06</bpmn:incoming>
       <bpmn:outgoing>Flow_10</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:callActivity id="Call_Eliminar" name="Eliminar contacto" calledElement="Proceso_Eliminar_Contacto">
+    <bpmn:callActivity id="Call_Eliminar" name="Eliminar contacto">
       <bpmn:incoming>Flow_07</bpmn:incoming>
       <bpmn:outgoing>Flow_11</bpmn:outgoing>
     </bpmn:callActivity>

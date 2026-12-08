@@ -52,7 +52,8 @@
     <bpmn:serviceTask id="Task_CargarContacto" name="Validar ID y cargar datos actuales">
       <bpmn:incoming>Flow_02</bpmn:incoming>
       <bpmn:outgoing>Flow_03</bpmn:outgoing>
-      <bpmn:dataInputAssociation id="DataAssoc_01"><bpmn:sourceRef>DataStoreRef_01</bpmn:sourceRef></bpmn:dataInputAssociation>
+      <bpmn:property id="Property_DataAssoc_01" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataAssoc_01"><bpmn:sourceRef>DataStoreRef_01</bpmn:sourceRef><bpmn:targetRef>Property_DataAssoc_01</bpmn:targetRef></bpmn:dataInputAssociation>
     </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="GW_Existe" name="¿El contacto existe?">
       <bpmn:incoming>Flow_03</bpmn:incoming>

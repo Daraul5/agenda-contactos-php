@@ -44,7 +44,8 @@
       <bpmn:incoming>Flow_02</bpmn:incoming>
       <bpmn:incoming>Flow_12</bpmn:incoming>
       <bpmn:outgoing>Flow_03</bpmn:outgoing>
-      <bpmn:dataInputAssociation id="DataAssoc_01"><bpmn:sourceRef>DataStoreRef_01</bpmn:sourceRef></bpmn:dataInputAssociation>
+      <bpmn:property id="Property_DataAssoc_01" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataAssoc_01"><bpmn:sourceRef>DataStoreRef_01</bpmn:sourceRef><bpmn:targetRef>Property_DataAssoc_01</bpmn:targetRef></bpmn:dataInputAssociation>
     </bpmn:serviceTask>
     <bpmn:serviceTask id="Task_MostrarDirectorio" name="Mostrar directorio (o estado vacío)">
       <bpmn:incoming>Flow_03</bpmn:incoming>
@@ -63,7 +64,8 @@
     <bpmn:serviceTask id="Task_Filtrar" name="Filtrar contactos por criterio">
       <bpmn:incoming>Flow_07</bpmn:incoming>
       <bpmn:outgoing>Flow_08</bpmn:outgoing>
-      <bpmn:dataInputAssociation id="DataAssoc_02"><bpmn:sourceRef>DataStoreRef_02</bpmn:sourceRef></bpmn:dataInputAssociation>
+      <bpmn:property id="Property_DataAssoc_02" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataAssoc_02"><bpmn:sourceRef>DataStoreRef_02</bpmn:sourceRef><bpmn:targetRef>Property_DataAssoc_02</bpmn:targetRef></bpmn:dataInputAssociation>
     </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="GW_Coincidencias" name="¿Hay coincidencias?">
       <bpmn:incoming>Flow_08</bpmn:incoming>
@@ -94,7 +96,8 @@
     <bpmn:serviceTask id="Task_CargarFicha" name="Validar ID y cargar contacto">
       <bpmn:incoming>Flow_15</bpmn:incoming>
       <bpmn:outgoing>Flow_16</bpmn:outgoing>
-      <bpmn:dataInputAssociation id="DataAssoc_03"><bpmn:sourceRef>DataStoreRef_03</bpmn:sourceRef></bpmn:dataInputAssociation>
+      <bpmn:property id="Property_DataAssoc_03" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataAssoc_03"><bpmn:sourceRef>DataStoreRef_03</bpmn:sourceRef><bpmn:targetRef>Property_DataAssoc_03</bpmn:targetRef></bpmn:dataInputAssociation>
     </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="GW_Existe" name="¿El contacto existe?">
       <bpmn:incoming>Flow_16</bpmn:incoming>
